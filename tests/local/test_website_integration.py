@@ -700,12 +700,23 @@ class IntegrationTests(unittest.TestCase):
             "server": ("test", 443),
             "client": ("test", 12345),
         }
-        with patch.dict(os.environ, {"CORS_ORIGINS": "https://jaydeladem.github.io"}):
+        for origin in (
+            b"https://jaydeladem.github.io",
+            b"http://127.0.0.1:8765",
+            b"http://localhost:8765",
+            b"https://untrusted.example",
+        ):
+            sent.clear()
+            scope["headers"][0] = (b"origin", origin)
             asyncio.run(main.app(scope, receive, send))
-        headers = dict(sent[0]["headers"])
-        self.assertEqual(sent[0]["status"], 200)
-        self.assertEqual(headers[b"access-control-allow-origin"], b"https://jaydeladem.github.io")
-        self.assertIn(b"POST", headers[b"access-control-allow-methods"])
+            headers = dict(sent[0]["headers"])
+            if origin == b"https://untrusted.example":
+                self.assertEqual(sent[0]["status"], 400)
+                self.assertNotIn(b"access-control-allow-origin", headers)
+            else:
+                self.assertEqual(sent[0]["status"], 200)
+                self.assertEqual(headers[b"access-control-allow-origin"], origin)
+                self.assertIn(b"POST", headers[b"access-control-allow-methods"])
 
 
 if __name__ == "__main__":

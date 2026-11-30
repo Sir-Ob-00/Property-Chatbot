@@ -18,7 +18,10 @@ from .retrieval import CatalogueUnavailable, demo_mode, filters_from, load_listi
 app = FastAPI(title="Property Sales Chatbot")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "https://jaydeladem.github.io").split(",") if origin.strip()],
+    allow_origins=[origin.strip() for origin in os.getenv(
+        "CORS_ORIGINS",
+        "https://jaydeladem.github.io,http://127.0.0.1:8765,http://localhost:8765",
+    ).split(",") if origin.strip()],
     allow_methods=["POST", "GET"], allow_headers=["Content-Type"],
 )
 

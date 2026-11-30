@@ -52,7 +52,9 @@ returns listing P101 for this search.
 The response includes intent, moderation decision, reply source and structured
 listing records. To ask about “the second one,” pass the earlier result IDs in
 `previous_listing_ids`. To try “What about East Legon?”, pass the earlier search in
-`previous_query`. This starter API leaves conversation state with the caller.
+`previous_query`. Conversation state stays with the caller. Treat `search_query` as opaque: during
+listing clarification it includes the pending question and collected clues. Always
+send it back unchanged as `previous_query`, including after replies with no listings.
 
 To enable Gemini, set `GEMINI_API_KEY` and `GEMINI_MODEL` in the server environment,
 then restart. Gemini receives the current question and matched listing records.
@@ -117,3 +119,39 @@ catalogue changes. IDs may include letters, digits, underscores and hyphens.
 Null values are unknown; only active listings appear in searches. The browser
 sends `previous_query` and `previous_listing_ids`, and stores the returned
 `search_query` for future requests. Never place `GEMINI_API_KEY` in website files.
+
+
+## PrinBot conversation handling
+
+The `/chat` request and response fields are unchanged. The backend accepts listing
+IDs, known listing URLs, full titles, catalogue locations, property types, bedroom
+counts (including words such as three-bedroom), and the existing budget filters.
+A missing ID leads to alternative clues. Ambiguous results include up to three
+titles, locations and links; numeric choices and ordinal references select them.
+The pending question resumes once one active listing is identified. A new explicit
+property search or company service/definition question clears the pending question.
+Prices and USD conversion continue to use catalogue data and the exchange-rate API.
+
+The website widget source is not present in this repository. The existing integration
+contract documents `previous_query` and `previous_listing_ids`; no new fields are
+required. In the separate website repository, verify that **every** response updates
+both context values, even when `listings` is empty:
+
+```javascript
+context.previous_query = response.search_query;
+context.previous_listing_ids = response.listings.map(item => item.id);
+// Include both fields in the next POST /chat body:
+const body = {message, ...context};
+```
+
+Keep `context` per visitor conversation, clear it on a new chat, and never parse,
+rewrite or display `search_query`. Do not keep only the last nonempty result list.
+No server session store, sticky sessions, new Render variables, start-command
+changes or intent retraining are required. Existing callers sending only `message`
+remain supported, but follow-ups require returning the existing context fields.
+
+Run endpoint regressions with `python -m unittest discover -s tests/local -v`.
+Tests use controlled catalogue and FAQ data and disable Gemini. The conversation
+suite covers alternative clues, pending USD questions, known links and titles,
+pronouns, ambiguous/no matches, subject changes, service/definition routing, separate
+visitor contexts and an unavailable exchange rate.

@@ -1,4 +1,5 @@
 import os
+import json
 import re
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
@@ -124,9 +125,27 @@ def chat(request: ChatRequest):
     message = request.message.strip()
     if not message:
         raise HTTPException(422, "Enter a message.")
+    # State travels through the widget's existing previous_query/search_query pair.
+    # No process-global state: separate visitors and Render workers stay isolated.
+    state = {}
+    if request.previous_query and request.previous_query.startswith("prinbot:"):
+        try:
+            candidate = json.loads(request.previous_query[8:])
+            if (isinstance(candidate, dict)
+                    and isinstance(candidate.get("query", ""), str)
+                    and isinstance(candidate.get("clues", {}), dict)):
+                state = candidate
+        except (ValueError, TypeError):
+            pass
+        request = request.model_copy(update={"previous_query": state.get("query")})
+    pending = state.get("pending") if isinstance(state.get("pending"), str) else None
+    original_message = message
+    new_search = bool(PROPERTY_SEARCH_ACTION.search(message) and PROPERTY_TERMS.search(message))
+    if new_search or service_topic(message) or re.match(r"^(?:what is|who|hi\b|hello\b)", message, re.I):
+        pending, state = None, {}
     usd_request = bool(
         USD_CURRENCY.search(message) and USD_CONVERSION_CUE.search(message)
-    )
+    ) or bool(pending and USD_CURRENCY.search(pending))
     moderation = moderate(message)
     demo = demo_mode()
     if moderation == "threat":
@@ -148,7 +167,12 @@ def chat(request: ChatRequest):
         request.previous_listing_ids
         and re.search(r"\b(?:this|that|it|one|listing|place)\b", message, re.IGNORECASE)
     )
-    listing_context = bool(explicit_id_pattern or ordinal or follow_up or pronoun_follow_up)
+    if pending and not ordinal:
+        ordinal = re.fullmatch(r"\s*(first|second|third)(?: one)?[.!]?\s*", message, re.I)
+        number_choice = re.fullmatch(r"\s*([123])[.!]?\s*", message)
+        if number_choice and int(number_choice[1]) <= len(request.previous_listing_ids):
+            message = request.previous_listing_ids[int(number_choice[1]) - 1]
+    listing_context = bool(explicit_id_pattern or ordinal or follow_up or pronoun_follow_up or pending)
     question_like = bool(QUESTION_START.search(message) or "?" in message)
     faqs = None
     faq_load_attempted = False
@@ -214,7 +238,35 @@ def chat(request: ChatRequest):
     if explicit_id:
         listing_context = True
 
+    # Resolve references before asking for an ID, retaining the original question.
+    from .conversation import resolve, clarification, encode_state
+    resolving = bool(pending or usd_request or intent == "property_details" or pronoun_follow_up)
+    resolved = None
+    if listings is not None and resolving and not new_search:
+        resolved, clues = resolve(message, listings, state.get("clues", {}),
+                                  request.previous_listing_ids, pending is not None)
+        if explicit_id:
+            resolved = [item for item in listings if item["id"] == explicit_id and item.get("status") == "active"]
+        if resolved is not None and len(resolved) == 1:
+            explicit_id = resolved[0]["id"]
+            intent, confidence = "property_details", None
+            if pending:
+                message = pending + "\nVisitor identified the property: " + original_message
+        elif not explicit_id and not ordinal and (pending or usd_request or pronoun_follow_up or not question_like):
+            intent, confidence = "property_details", None
+            search_query = encode_state(pending or original_message, clues, request.previous_query)
+            reply = clarification(resolved, clues)
+            if resolved is None and not pending:
+                reply = "Which property do you mean? You can share its listing link, title, or location and property type."
+            return respond(reply, (resolved or [])[:3])
+
+    if new_search:
+        usd_request = False
+        intent = "search_property"
+
     if usd_request:
+        if listings is None:
+            raise HTTPException(status_code=503, detail=str(catalogue_error))
         listing_id = explicit_id
         if not listing_id and ordinal:
             position = ORDINALS[ordinal[1].lower()]
@@ -224,7 +276,8 @@ def chat(request: ChatRequest):
             listing_id = request.previous_listing_ids[0]
         intent, confidence = "property_details", None
         if not listing_id:
-            return respond("Which listing do you mean? Please enter its listing ID.")
+            search_query = encode_state(pending or original_message, {}, request.previous_query)
+            return respond("Which property do you mean? You can share its link, title, or location and property type.")
         matches = [
             item for item in listings
             if item["id"] == listing_id and item.get("status") == "active"
@@ -376,7 +429,8 @@ def chat(request: ChatRequest):
             if position < len(request.previous_listing_ids):
                 listing_id = request.previous_listing_ids[position]
         if not listing_id:
-            return respond("Which listing do you mean? Please enter its listing ID.")
+            search_query = encode_state(pending or original_message, {}, request.previous_query)
+            return respond("Which property do you mean? You can share its link, title, or location and property type.")
         matches = [item for item in listings if item["id"] == listing_id and item.get("status") == "active"]
         if not matches:
             return respond("That listing is currently unavailable in the catalogue.")

@@ -1,5 +1,7 @@
 import os
 import re
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -7,7 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .generation import generate
-from .faq import FAQUnavailable, find_exact_faq, load_faqs, match_faq
+from .faq import FAQUnavailable, find_exact_faq, load_faqs, match_faq, service_answer, service_topic
+from .exchange_rate import ExchangeRateUnavailable, load_exchange_rate
 from .intent import MODEL_PATH, classify
 from .moderation import moderate
 from .retrieval import CatalogueUnavailable, demo_mode, filters_from, load_listings, retrieve
@@ -64,6 +67,48 @@ PROPERTY_SEARCH_ACTION = re.compile(
     r"do you have|any)\b",
     re.IGNORECASE,
 )
+USD_CURRENCY = re.compile(
+    r"\b(?:usd|u\.s\.\s*dollars?|us\s+dollars?)\b|US\$|\bdollars?\b|(?<!\w)\$",
+    re.IGNORECASE,
+)
+USD_CONVERSION_CUE = re.compile(
+    r"\b(?:equivalent|convert\w*|conversion|price|cost|value|estimate|how\s+much)\b",
+    re.IGNORECASE,
+)
+CURRENCY_AMOUNT = re.compile(
+    r"(GHS|GH[₵¢]|USD|US\$|U\.S\.\s*dollars?|US\s+dollars?|\$)\s*"
+    r"([0-9][0-9,]*(?:\.\d+)?)",
+    re.IGNORECASE,
+)
+
+
+def _rate_date(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _gemini_used_calculated_amount(reply, price_ghs, usd_equivalent, stale, rate_date):
+    amounts = []
+    for currency, value in CURRENCY_AMOUNT.findall(reply):
+        try:
+            amount = Decimal(value.replace(",", ""))
+        except ValueError:
+            return False
+        currency = "GHS" if currency.upper().startswith(("GHS", "GH")) else "USD"
+        amounts.append((currency, amount))
+    expected = [
+        ("GHS", Decimal(str(price_ghs))),
+        ("USD", Decimal(usd_equivalent)),
+    ]
+    if amounts != expected and amounts != expected[::-1]:
+        return False
+    if stale and "stale" not in reply.casefold():
+        return False
+    return not rate_date or rate_date in reply
 
 
 @app.get("/health")
@@ -76,6 +121,9 @@ def chat(request: ChatRequest):
     message = request.message.strip()
     if not message:
         raise HTTPException(422, "Enter a message.")
+    usd_request = bool(
+        USD_CURRENCY.search(message) and USD_CONVERSION_CUE.search(message)
+    )
     moderation = moderate(message)
     demo = demo_mode()
     if moderation == "threat":
@@ -101,7 +149,20 @@ def chat(request: ChatRequest):
     question_like = bool(QUESTION_START.search(message) or "?" in message)
     faqs = None
     faq_load_attempted = False
-    if not listing_context and question_like:
+    requested_service = service_topic(message)
+    if requested_service and not listing_context and not usd_request:
+        try:
+            faqs = load_faqs()
+        except FAQUnavailable:
+            pass
+        return ChatResponse(
+            reply=prefix + service_answer(requested_service, faqs),
+            intent="faq",
+            moderation=moderation,
+            demo=demo,
+            search_query=request.previous_query,
+        )
+    if not listing_context and question_like and not usd_request:
         faq_load_attempted = True
         try:
             faqs = load_faqs()
@@ -150,6 +211,78 @@ def chat(request: ChatRequest):
     if explicit_id:
         listing_context = True
 
+    if usd_request:
+        listing_id = explicit_id
+        if not listing_id and ordinal:
+            position = ORDINALS[ordinal[1].lower()]
+            if position < len(request.previous_listing_ids):
+                listing_id = request.previous_listing_ids[position]
+        if not listing_id and len(request.previous_listing_ids) == 1:
+            listing_id = request.previous_listing_ids[0]
+        intent, confidence = "property_details", None
+        if not listing_id:
+            return respond("Which listing do you mean? Please enter its listing ID.")
+        matches = [
+            item for item in listings
+            if item["id"] == listing_id and item.get("status") == "active"
+        ]
+        if not matches:
+            return respond("That listing is currently unavailable in the catalogue.")
+
+        item = matches[0]
+        price_ghs = item.get("price_ghs")
+        if price_ghs is None:
+            wording = item.get("price")
+            if not isinstance(wording, str) or not wording.strip():
+                wording = "Price on request"
+            reply = (
+                f"The listed price is {wording}. A dollar estimate is unavailable "
+                "because this listing has no numeric GHS price."
+            )
+            return respond(reply, matches)
+
+        listed_price = f"GH₵ {price_ghs:,.2f}"
+        try:
+            exchange = load_exchange_rate()
+        except ExchangeRateUnavailable:
+            return respond(
+                f"The listed price is {listed_price}, but the dollar estimate is currently unavailable.",
+                matches,
+            )
+
+        usd_equivalent = int(
+            (Decimal(str(price_ghs)) * exchange["rate"]).quantize(
+                Decimal("1"), rounding=ROUND_HALF_UP
+            )
+        )
+        rate_date = _rate_date(exchange.get("as_of")) if exchange.get("stale") else None
+        stale_note = (
+            f"The available exchange rate is stale (dated {rate_date})."
+            if rate_date
+            else "The available exchange rate is stale."
+            if exchange.get("stale")
+            else ""
+        )
+        fallback = (
+            f"The listed price is {listed_price}, approximately ${usd_equivalent:,}."
+            + (f" {stale_note}" if stale_note else "")
+        )
+        context = dict(item)
+        context.update(
+            {
+                "usd_equivalent": usd_equivalent,
+                "exchange_rate_usd_per_ghs": str(exchange["rate"]),
+                "exchange_rate_stale": exchange["stale"],
+                "exchange_rate_as_of": exchange.get("as_of"),
+            }
+        )
+        reply, source = generate(message, [context], fallback)
+        if source == "gemini" and not _gemini_used_calculated_amount(
+            reply, price_ghs, usd_equivalent, exchange["stale"], rate_date
+        ):
+            reply, source = fallback, "template"
+        return respond(reply, matches, source)
+
     filters = filters_from(message, listings) if listings else {}
     is_clear_search = bool(
         "bedrooms" in filters
@@ -167,7 +300,7 @@ def chat(request: ChatRequest):
     if is_clear_search and intent != "property_details":
         intent = "search_property"
 
-    faq_request = not listing_context and (
+    faq_request = not listing_context and not usd_request and (
         question_like
         or intent == "faq"
     )
@@ -269,7 +402,7 @@ def chat(request: ChatRequest):
     facts = []
     for item in matches:
         price_value = item.get("price_ghs")
-        price = "Price unknown" if price_value is None else f"GHS {price_value:,.2f}"
+        price = "Price unknown" if price_value is None else f"GH₵ {price_value:,.2f}"
         bedrooms = "Bedrooms unknown" if item.get("bedrooms") is None else f'{item["bedrooms"]} bedrooms'
         features_value = item.get("features")
         if isinstance(features_value, list):

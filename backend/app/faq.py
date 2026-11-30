@@ -183,6 +183,41 @@ def find_exact_faq(message, records):
     )
 
 
+def service_topic(message):
+    """Recognize company capability questions, keeping definitions/searches separate."""
+    normalized = " ".join(message.casefold().split())
+    if not re.search(
+        r"\b(?:do|does|can|could|will)\s+(?:you|prince b realty(?: consult)?)\s+"
+        r"(?:offer|provide|help|assist)\b", normalized,
+    ):
+        return None
+    if re.search(r"\b(?:property valuation|property appraisal)\b", normalized):
+        return "property valuation"
+    if re.search(r"\bland acquisition\b", normalized):
+        return "land acquisition"
+    return None
+
+
+def service_answer(topic, records):
+    """Use explicit service evidence; topical definitions do not confirm availability."""
+    for record in records or []:
+        question = record["question"]
+        if service_topic(question) == topic:
+            return record["answer"]
+        if _normalize_exact_question(question) != "what services does prince b realty consult offer":
+            continue
+        for line in record["answer"].splitlines():
+            line = line.strip().lstrip("•- ")
+            # The approved services list names each offered service before a colon.
+            label, separator, _ = line.partition(":")
+            if separator and label.casefold() == topic:
+                return "Yes. " + line
+    return (
+        f"The approved FAQ does not confirm whether Prince B Realty Consult offers {topic} services. "
+        "Please contact info@princebrealty.com to confirm availability."
+    )
+
+
 def match_faq(message, records):
     normalized = " ".join(re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKC", message).casefold()))
     matches = []

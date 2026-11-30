@@ -1,5 +1,6 @@
 import asyncio
 import copy
+from decimal import Decimal
 from io import BytesIO
 import json
 import os
@@ -14,7 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 os.environ.pop("GEMINI_API_KEY", None)
 from backend.app import main, retrieval
 from backend.app import faq as faq_module
+from backend.app import exchange_rate as exchange_rate_module
 from backend.app.generation import generate
+from backend.app.exchange_rate import ExchangeRateUnavailable
 from fastapi import HTTPException
 from backend.app.faq import FAQUnavailable
 
@@ -119,14 +122,60 @@ class IntegrationTests(unittest.TestCase):
         response_body = b"".join(event.get("body", b"") for event in sent if event["type"] == "http.response.body")
         return status, json.loads(response_body)
 
-    def chat(self, message, **kwargs):
+    def chat(self, message, listing_records=None, **kwargs):
         with (
             patch.dict(os.environ, {"LISTINGS_URL": LIVE_URL}),
             patch.object(main, "classify", return_value=("search_property", 0.9)),
-            patch.object(main, "load_listings", return_value=copy.deepcopy(records)),
+            patch.object(
+                main,
+                "load_listings",
+                return_value=copy.deepcopy(records if listing_records is None else listing_records),
+            ),
             patch.object(main, "load_faqs", return_value=copy.deepcopy(faq_records)),
         ):
             return main.chat(main.ChatRequest(message=message, **kwargs))
+
+    def test_service_questions_use_approved_evidence_and_preserve_definition_and_search(self):
+        kumasi_land = dict(records[2], id="land-kumasi", location="Kumasi", title="Kumasi land")
+        with (
+            patch.dict(os.environ, {"FAQS_URL": "", "LISTINGS_URL": "", "GEMINI_API_KEY": ""}),
+            patch.object(main, "load_listings", return_value=[kumasi_land]),
+        ):
+            responses = {}
+            for message in (
+                "Do you offer property valuation services?",
+                "Do you help clients with land acquisition?",
+                "What is property valuation?",
+                "Show me land for sale in Kumasi",
+            ):
+                status, result = self.post_chat(message)
+                self.assertEqual(status, 200)
+                responses[message] = result
+            valuation, acquisition, definition, search = responses.values()
+            self.assertEqual(valuation["intent"], "faq")
+            self.assertEqual(valuation["reply"], "Yes. Property valuation: Helping clients understand the value of their properties for informed decision-making.")
+            self.assertEqual(acquisition["intent"], "faq")
+            self.assertIn("does not confirm", acquisition["reply"])
+            self.assertIn("info@princebrealty.com", acquisition["reply"])
+            self.assertFalse(acquisition["listings"])
+            approved = faq_module.load_faqs()
+            self.assertEqual(definition["reply"], next(r["answer"] for r in approved if r["id"] == "faq-21"))
+            self.assertEqual(search["intent"], "search_property")
+            self.assertEqual(search["search_query"], "Kumasi land")
+            self.assertEqual(search["listings"][0]["id"], "land-kumasi")
+
+    def test_service_availability_is_not_inferred_from_definitions_or_failed_faqs(self):
+        definition = {"id": "definition", "category": "Valuation", "question": "What is property valuation?", "answer": "Property valuation is an estimate.", "featured": False}
+        for available in ([definition], []):
+            with patch.object(main, "load_faqs", return_value=available):
+                status, result = self.post_chat("Do you offer property valuation services?")
+            self.assertEqual(status, 200)
+            self.assertIn("does not confirm", result["reply"])
+            self.assertIn("info@princebrealty.com", result["reply"])
+        with patch.object(main, "load_faqs", side_effect=FAQUnavailable()):
+            status, result = self.post_chat("Do you help clients with land acquisition?")
+        self.assertEqual(status, 200)
+        self.assertIn("info@princebrealty.com", result["reply"])
 
     def test_search_and_property_link(self):
         result = self.chat("Show me a 3-bedroom house in East Legon under GH₵900,000")
@@ -149,6 +198,101 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Prince B Realty Consult", land.reply)
         self.assertIn("Bathrooms: unknown", land.reply)
         self.assertIsNone(land.listings[0]["bathrooms"])
+
+    def test_explicit_usd_request_uses_calculated_amount_in_gemini_context(self):
+        response = BytesIO(json.dumps({
+            "candidates": [{
+                "content": {
+                    "parts": [{
+                        "text": (
+                            "The listed price is GH₵ 850,000.00, approximately $8,500. "
+                            "The available exchange rate is stale (dated 2026-11-29)."
+                        )
+                    }]
+                }
+            }]
+        }).encode())
+        exchange = {
+            "rate": Decimal("0.01"),
+            "stale": True,
+            "as_of": "2026-11-29T10:00:00.000Z",
+        }
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "test-model"}),
+            patch.object(main, "load_exchange_rate", return_value=exchange),
+            patch("backend.app.generation.urlopen", return_value=response) as mocked_urlopen,
+        ):
+            result = self.chat("What is the USD equivalent of house-1?")
+
+        payload = json.loads(mocked_urlopen.call_args.args[0].data)
+        context = json.loads(payload["contents"][0]["parts"][0]["text"])
+        enriched_listing = context["listings"][0]
+        self.assertIn("GH₵ 850,000.00", result.reply)
+        self.assertIn("$8,500", result.reply)
+        self.assertNotIn("GHS", result.reply)
+        self.assertNotIn("USD", result.reply)
+        self.assertIn("2026-11-29", result.reply)
+        self.assertEqual(result.source, "gemini")
+        self.assertEqual(enriched_listing["usd_equivalent"], 8500)
+        self.assertEqual(enriched_listing["exchange_rate_usd_per_ghs"], "0.01")
+        instructions = payload["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("authoritative", instructions)
+        self.assertIn("GHS as GH₵ and USD as $", instructions)
+        self.assertIn("never calculate, replace, or estimate", instructions)
+
+    def test_gemini_cannot_replace_the_calculated_usd_amount(self):
+        response = BytesIO(json.dumps({
+            "candidates": [{
+                "content": {"parts": [{"text": "GH₵ 850,000.00 is about $99,999."}]}
+            }]
+        }).encode())
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": "test-model"}),
+            patch.object(main, "load_exchange_rate", return_value={
+                "rate": Decimal("0.01"),
+                "stale": False,
+                "as_of": None,
+            }),
+            patch("backend.app.generation.urlopen", return_value=response),
+        ):
+            result = self.chat("What is the USD equivalent of house-1?")
+
+        self.assertEqual(result.source, "template")
+        self.assertIn("$8,500", result.reply)
+        self.assertNotIn("99,999", result.reply)
+
+    def test_normal_ghs_price_question_does_not_fetch_exchange_rate(self):
+        with patch.object(main, "load_exchange_rate") as rate_loader:
+            result = self.chat("What is the price of house-1?")
+
+        self.assertIn("GH₵ 850,000.00", result.reply)
+        rate_loader.assert_not_called()
+
+    def test_usd_request_preserves_price_on_request_without_numeric_price(self):
+        listing_records = copy.deepcopy(records)
+        listing_records[0]["price_ghs"] = None
+        listing_records[0]["price"] = "Price on request"
+        with patch.object(main, "load_exchange_rate") as rate_loader:
+            result = self.chat(
+                "What is the USD equivalent of house-1?",
+                listing_records=listing_records,
+            )
+
+        self.assertIn("Price on request", result.reply)
+        self.assertIn("no numeric GHS price", result.reply)
+        self.assertIn("dollar estimate is unavailable", result.reply)
+        rate_loader.assert_not_called()
+
+    def test_usd_request_reports_exchange_rate_outage_with_ghs_price(self):
+        with patch.object(
+            main,
+            "load_exchange_rate",
+            side_effect=ExchangeRateUnavailable("unavailable"),
+        ):
+            result = self.chat("What is the USD equivalent of house-1?")
+
+        self.assertIn("GH₵ 850,000.00", result.reply)
+        self.assertIn("dollar estimate is currently unavailable", result.reply)
 
     def test_gemini_context_includes_listing_description_and_features(self):
         response = BytesIO(json.dumps({
@@ -487,6 +631,38 @@ class IntegrationTests(unittest.TestCase):
         malformed[0]["price_ghs"] = "850000"
         with self.assertRaises(ValueError):
             retrieval.validate_listings(malformed)
+
+    def test_exchange_rate_loader_uses_configured_https_url_and_accepts_stale_rate(self):
+        endpoint = "https://rates.example.com/api/v1/exchange-rates/ghs-usd"
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.url = endpoint
+        response.status = 200
+        response.read.return_value = json.dumps({
+            "base": "GHS",
+            "quote": "USD",
+            "rate": 0.01,
+            "asOf": "2026-11-29T10:00:00.000Z",
+            "stale": True,
+        }).encode()
+        with (
+            patch.dict(os.environ, {"EXCHANGE_RATE_URL": endpoint}),
+            patch.object(exchange_rate_module, "urlopen", return_value=response) as mocked_urlopen,
+        ):
+            loaded = exchange_rate_module.load_exchange_rate()
+
+        self.assertEqual(loaded["rate"], Decimal("0.01"))
+        self.assertTrue(loaded["stale"])
+        self.assertEqual(loaded["as_of"], "2026-11-29T10:00:00.000Z")
+        self.assertEqual(mocked_urlopen.call_args.args[0].full_url, endpoint)
+
+    def test_exchange_rate_loader_reports_endpoint_outage(self):
+        with (
+            patch.dict(os.environ, {"EXCHANGE_RATE_URL": "https://rates.example.com/ghs-usd"}),
+            patch.object(exchange_rate_module, "urlopen", side_effect=TimeoutError),
+            self.assertRaises(ExchangeRateUnavailable),
+        ):
+            exchange_rate_module.load_exchange_rate()
 
     def test_local_sample_is_selected_when_url_is_unset(self):
         with patch.dict(os.environ, {"LISTINGS_URL": "", "DEMO_MODE": "false"}):

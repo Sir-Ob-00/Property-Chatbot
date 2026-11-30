@@ -85,10 +85,18 @@ Set Render environment variables:
 ```
 LISTINGS_URL=https://jaydeladem.github.io/prince-b-realty-consult/listings.json
 FAQS_URL=https://<content-backend-host>/api/v1/faqs
+EXCHANGE_RATE_URL=https://prince-b-wcm-backend.onrender.com/api/v1/exchange-rates/ghs-usd
 CORS_ORIGINS=https://jaydeladem.github.io
 GEMINI_API_KEY=<your backend-only key>
 GEMINI_MODEL=<your supported Gemini model ID>
 ```
+
+`EXCHANGE_RATE_URL` is a server-side setting. The chatbot calculates a requested
+USD equivalent from the listing's numeric GHS price and the returned USD-per-GHS
+rate; it never asks Gemini to determine the exchange rate. A usable stale rate is
+identified as such, and an unavailable rate does not prevent returning the GHS price.
+Visitor-facing property prices use `GH₵` and `$`; the exchange API's `GHS`/`USD`
+currency codes remain internal.
 
 `FAQS_URL` is the full HTTPS URL of the public FAQ endpoint on the separate
 website content backend; it is independent of `LISTINGS_URL`. The endpoint must

@@ -10,7 +10,7 @@ MODEL_PATH = Path(os.getenv("PRINBOT_INTENT_MODEL", str(Path(__file__).resolve()
 @lru_cache(maxsize=1)
 def load_model():
     if not MODEL_PATH.is_file():
-        raise FileNotFoundError("Train the intent classifier and restart the API.")
+        raise FileNotFoundError("Approved intent model is missing. Restore artifacts/intent_classifier.joblib from the deployment checkout and restart the API.")
     return joblib.load(MODEL_PATH)
 
 

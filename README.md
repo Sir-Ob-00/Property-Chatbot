@@ -14,7 +14,7 @@ records, and optionally uses Gemini to write replies from those records.
 | `backend/app/retrieval/` | Exact filters and TF-IDF ranking over property descriptions. |
 | `backend/app/faq.py` | Validated FAQ endpoint loading and question matching. |
 | `backend/app/generation/` | Gemini REST integration and template fallback. |
-| `artifacts/` | Baseline model and evaluation metadata. |
+| `artifacts/` | Versioned approved model and metadata; local candidate outputs are ignored. |
 
 ## Train in Google Colab
 
@@ -34,7 +34,6 @@ From the extracted root, use Python 3.11 or newer in a virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
-python training/train.py
 python -m uvicorn backend.app.main:app --reload
 ```
 
@@ -156,3 +155,45 @@ visitor contexts and an unavailable exchange rate.
 The active model remains unchanged after the December 2026 evaluation. Short currency
 follow-ups, ambiguous references, ordinal resumption and service typos are covered
 by 43 endpoint regressions. See the linked report for the full comparison.
+
+## Render deployment
+
+The approved classifier is packaged in Git at `artifacts/intent_classifier.joblib`
+(55,940 bytes), with `artifacts/intent_model_metadata.json`. The fitted pipeline
+contains TF-IDF vocabulary, coefficients and `classes_`; no separate label file is
+needed. Metadata records the SHA-256, labels, original training evaluation and the
+retained-baseline approval. The rejected candidate and local baseline backup remain
+ignored. Training is an offline evaluation task, separate from deployment.
+
+No Render Blueprint, `render.yaml`, Procfile or dashboard start command is stored in
+this repository. In the existing Render service dashboard, set **Build Command** to:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Preserve the dashboard's existing **Start Command** exactly. Do not add training to
+either command. The app import target remains `backend.app.main:app`; this repository
+does not establish the dashboard's current host/port flags. Keep the existing service
+environment; leave the optional `PRINBOT_INTENT_MODEL` override unset so the packaged
+approved model is used. Scikit-learn remains pinned to the artifact's version 1.8.0.
+
+After these files are committed/pushed and the dashboard build command is changed,
+redeploy the existing service. Check `/health` and POST `/chat` with
+`{"message":"Hello"}`. No Render dashboard changes or production deployment were
+performed by the local fix.
+
+Offline retraining remains `python training/train.py`. It loads a local baseline
+backup when present, otherwise the packaged approved model, without copying a
+nonexistent file. If neither exists it stops explicitly before writing any candidate
+or promoting anything. `--promote` still requires an improved held-out score and
+passing endpoint tests. Do not replace the approved artifact with the rejected
+candidate.
+
+Local verification of this fix used an export of the staged Git files in an empty
+temporary directory and a fresh Python 3.13 virtual environment. The dependency-only
+build succeeded; all 46 tests passed; Uvicorn started and real HTTP `/health` and
+`/chat` requests returned 200. The greeting response used the approved classifier.
+Only `.gitkeep`, the approved model and its metadata were present in `artifacts/`;
+no ignored model backups or candidates were copied. This was Windows verification,
+not a production Render deployment.

@@ -4,3 +4,7 @@ __pycache__/
 .ipynb_checkpoints/
 artifacts/*
 !artifacts/.gitkeep
+
+# Only the approved deployment model and its provenance are versioned.
+!artifacts/intent_classifier.joblib
+!artifacts/intent_model_metadata.json

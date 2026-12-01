@@ -1,0 +1,88 @@
+{
+  "scikit_learn_version": "1.8.0",
+  "seed": 42,
+  "label_counts": {
+    "search_property": 30,
+    "property_details": 24,
+    "book_viewing": 20,
+    "contact_agent": 20,
+    "faq": 20,
+    "greeting": 20,
+    "out_of_scope": 20
+  },
+  "train_size": 115,
+  "test_size": 39,
+  "evaluation": {
+    "book_viewing": {
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1-score": 0.8333333333333334,
+      "support": 5.0
+    },
+    "contact_agent": {
+      "precision": 0.625,
+      "recall": 1.0,
+      "f1-score": 0.7692307692307693,
+      "support": 5.0
+    },
+    "faq": {
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1-score": 0.3333333333333333,
+      "support": 5.0
+    },
+    "greeting": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1-score": 0.8888888888888888,
+      "support": 5.0
+    },
+    "out_of_scope": {
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1-score": 0.5714285714285714,
+      "support": 5.0
+    },
+    "property_details": {
+      "precision": 0.7142857142857143,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7692307692307693,
+      "support": 6.0
+    },
+    "search_property": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8888888888888888,
+      "support": 8.0
+    },
+    "accuracy": 0.7692307692307693,
+    "macro avg": {
+      "precision": 0.8362244897959183,
+      "recall": 0.7476190476190476,
+      "f1-score": 0.7220477934763648,
+      "support": 39.0
+    },
+    "weighted avg": {
+      "precision": 0.8303113553113552,
+      "recall": 0.7692307692307693,
+      "f1-score": 0.7360915437838514,
+      "support": 39.0
+    }
+  },
+  "artifact_sha256": "b90202854418b4f53eaab5cddefd69ded448000562715d54dd01898e4a41970e",
+  "label_mapping": [
+    "book_viewing",
+    "contact_agent",
+    "faq",
+    "greeting",
+    "out_of_scope",
+    "property_details",
+    "search_property"
+  ],
+  "approval": {
+    "status": "retained_baseline",
+    "evaluation_report": "training/reports/intent_evaluation.json",
+    "reason": "Candidate rejected; retain the original approved classifier.",
+    "held_out_macro_f1": 0.702212263204402
+  }
+}

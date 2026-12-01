@@ -33,7 +33,24 @@ def evaluate(model, rows):
             'mistakes': [dict(r, predicted=str(p)) for r, p in zip(rows, predicted) if r['intent'] != p]}
 
 
+def load_baseline():
+    """Evaluate against an existing approved artifact; never bootstrap approval."""
+    baseline_path = ARTIFACTS / 'intent_classifier.baseline.joblib'
+    approved_path = ARTIFACTS / 'intent_classifier.joblib'
+    source = baseline_path if baseline_path.is_file() else approved_path
+    if not source.is_file():
+        raise FileNotFoundError(
+            "Baseline evaluation unavailable: neither "
+            f"{baseline_path} nor {approved_path} exists. "
+            "Restore the approved model before training/evaluation. "
+            "No candidate was evaluated or promoted. Deployment must use the "
+            "packaged approved artifact, not run training/train.py."
+        )
+    return joblib.load(source)
+
+
 def train(promote=False):
+    baseline = load_baseline()
     dataset = ROOT / 'training/data/intents.csv'
     rows = list(csv.DictReader(dataset.open(encoding='utf-8', newline='')))
     if not rows or any(not all(r.get(k, '').strip() for k in ('text', 'intent', 'group', 'split')) for r in rows):
@@ -49,10 +66,6 @@ def train(promote=False):
     if any(len(splits) != 1 for splits in groups.values()):
         raise ValueError('A paraphrase family crosses splits.')
     splits = {s: [r for r in rows if r['split'] == s] for s in ('train', 'dev', 'test')}
-    baseline_path = ARTIFACTS / 'intent_classifier.baseline.joblib'
-    if not baseline_path.exists():
-        shutil.copy2(ARTIFACTS / 'intent_classifier.joblib', baseline_path)
-    baseline = joblib.load(baseline_path)
     best = None
     development = {}
     # Only development scores choose the configuration; test never tunes features or thresholds.
@@ -95,6 +108,8 @@ def train(promote=False):
         subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests/local', '-v'], cwd=ROOT, env=environment, check=True)
         shutil.copy2(ARTIFACTS / 'intent_classifier.candidate.joblib', ARTIFACTS / 'intent_classifier.joblib')
         metadata['promoted'] = True
+        metadata['artifact_sha256'] = hashlib.sha256((ARTIFACTS / 'intent_classifier.joblib').read_bytes()).hexdigest()
+        metadata['approval'] = {'status': 'promoted_after_evaluation_and_endpoint_tests'}
         path.write_text(json.dumps(metadata, indent=2), encoding='utf-8')
         (ARTIFACTS / 'intent_model_metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
 

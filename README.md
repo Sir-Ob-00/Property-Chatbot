@@ -5,7 +5,7 @@ records, and optionally uses Gemini to write replies from those records.
 
 | Path | Purpose |
 | --- | --- |
-| `training/data/intents.csv` | 154 synthetic visitor messages across seven intents, including Ghanaian English, Pidgin and mild profanity. |
+| `training/data/intents.csv` | 276 grouped synthetic visitor messages across seven intents, with frozen train/dev/test/quarantine splits. |
 | `training/data/intents_template.csv` | Blank two-column template for collecting more examples. |
 | `training/notebooks/train_intent_classifier.ipynb` | Google Colab workflow for training and exporting. |
 | `training/train.py` | Shared training script and evaluation logic. |
@@ -22,14 +22,11 @@ records, and optionally uses Gemini to write replies from those records.
 2. Extract the ZIP locally and upload or open
    `training/notebooks/train_intent_classifier.ipynb` in Colab.
 3. Run the cells in order. The notebook extracts the archive into the Colab
-   runtime, installs dependencies, evaluates the model, and writes the exported
+   runtime, installs dependencies, evaluates the model, and writes the candidate
    artifact and metadata to `MyDrive/property-sales-chatbot-artifacts/`.
-4. For local use after retraining, copy both exported files into `artifacts/`
-   and restart the backend. Load only model files you created or trust.
+4. Review the candidate evaluation before promotion. `python training/train.py --promote` requires improved test macro F1 and passing endpoint regressions. The current candidate fails this gate. Load only model files you created or trust.
 
-The synthetic holdout is a development check. FAQ and out-of-scope recall are
-weak. Use independently collected examples before relying on the confidence
-threshold or estimating live accuracy.
+Training writes a candidate without replacing the active model. The latest candidate was rejected (macro F1 0.572 versus baseline 0.702); keep the existing active artifact. See [evaluation and deployment notes](training/reports/intent_evaluation.md) for per-intent metrics, confusion matrices, split policy, errors and exact commands. These synthetic scores do not estimate live accuracy.
 
 ## Run the API locally
 
@@ -155,3 +152,7 @@ Tests use controlled catalogue and FAQ data and disable Gemini. The conversation
 suite covers alternative clues, pending USD questions, known links and titles,
 pronouns, ambiguous/no matches, subject changes, service/definition routing, separate
 visitor contexts and an unavailable exchange rate.
+
+The active model remains unchanged after the December 2026 evaluation. Short currency
+follow-ups, ambiguous references, ordinal resumption and service typos are covered
+by 43 endpoint regressions. See the linked report for the full comparison.

@@ -1,0 +1,639 @@
+{
+  "scikit_learn_version": "1.8.0",
+  "seed": 42,
+  "dataset_sha256": "e52f10b456e170aa160c48396b88bc95f6da83a10ab192e7a41201017a10b75e",
+  "split_counts": {
+    "test": 74,
+    "dev": 21,
+    "train": 107,
+    "quarantine": 74
+  },
+  "label_counts": {
+    "search_property": 23,
+    "property_details": 19,
+    "book_viewing": 8,
+    "contact_agent": 12,
+    "faq": 28,
+    "greeting": 3,
+    "out_of_scope": 14
+  },
+  "label_mapping": [
+    "book_viewing",
+    "contact_agent",
+    "faq",
+    "greeting",
+    "out_of_scope",
+    "property_details",
+    "search_property"
+  ],
+  "features": "word_char",
+  "development_macro_f1": {
+    "word": 0.5976499690785405,
+    "word_char": 0.6292517006802721
+  },
+  "baseline": {
+    "labels": [
+      "book_viewing",
+      "contact_agent",
+      "faq",
+      "greeting",
+      "out_of_scope",
+      "property_details",
+      "search_property"
+    ],
+    "report": {
+      "book_viewing": {
+        "precision": 0.8181818181818182,
+        "recall": 0.9,
+        "f1-score": 0.8571428571428571,
+        "support": 10.0
+      },
+      "contact_agent": {
+        "precision": 0.6428571428571429,
+        "recall": 0.9,
+        "f1-score": 0.75,
+        "support": 10.0
+      },
+      "faq": {
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1-score": 0.18181818181818182,
+        "support": 10.0
+      },
+      "greeting": {
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1-score": 0.8235294117647058,
+        "support": 10.0
+      },
+      "out_of_scope": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1-score": 0.75,
+        "support": 10.0
+      },
+      "property_details": {
+        "precision": 0.5882352941176471,
+        "recall": 0.9090909090909091,
+        "f1-score": 0.7142857142857143,
+        "support": 11.0
+      },
+      "search_property": {
+        "precision": 0.7222222222222222,
+        "recall": 1.0,
+        "f1-score": 0.8387096774193549,
+        "support": 13.0
+      },
+      "accuracy": 0.7432432432432432,
+      "macro avg": {
+        "precision": 0.8244994967684043,
+        "recall": 0.7298701298701299,
+        "f1-score": 0.702212263204402,
+        "support": 74.0
+      },
+      "weighted avg": {
+        "precision": 0.8171603612780084,
+        "recall": 0.7432432432432432,
+        "f1-score": 0.7079090969034043,
+        "support": 74.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        0,
+        3,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        3
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        6,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13
+      ]
+    ],
+    "mistakes": [
+      {
+        "text": "Does the first one come furnished?",
+        "intent": "property_details",
+        "group": "family-38",
+        "split": "test",
+        "predicted": "book_viewing"
+      },
+      {
+        "text": "What information do I need to start a purchase?",
+        "intent": "faq",
+        "group": "family-97",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "Can someone explain how your platform works?",
+        "intent": "faq",
+        "group": "family-103",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "What types of properties do you list?",
+        "intent": "faq",
+        "group": "family-107",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "Where is the buyer guide?",
+        "intent": "faq",
+        "group": "family-111",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Greetings",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "Tell me a joke",
+        "intent": "out_of_scope",
+        "group": "family-142",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "I need a pizza delivered",
+        "intent": "out_of_scope",
+        "group": "family-148",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "Can you repair a broken phone?",
+        "intent": "out_of_scope",
+        "group": "family-153",
+        "split": "test",
+        "predicted": "book_viewing"
+      },
+      {
+        "text": "Can your firm undertake a valuation of my home?",
+        "intent": "faq",
+        "group": "family-241",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "Does your team support land purchases for clients?",
+        "intent": "faq",
+        "group": "family-242",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "What is meant by appraising real estate?",
+        "intent": "faq",
+        "group": "family-243",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Which kinds of real estate assistance are offered here?",
+        "intent": "faq",
+        "group": "family-244",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Can you explain how a buyer checks ownership?",
+        "intent": "faq",
+        "group": "family-245",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "I would like a tour of the plot",
+        "intent": "book_viewing",
+        "group": "family-214",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Send the realtor telephone details",
+        "intent": "contact_agent",
+        "group": "family-263",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Greetings PrinBot",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "Hiya assistant",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "Solve this algebra exercise",
+        "intent": "out_of_scope",
+        "group": "family-274",
+        "split": "test",
+        "predicted": "property_details"
+      }
+    ]
+  },
+  "candidate": {
+    "labels": [
+      "book_viewing",
+      "contact_agent",
+      "faq",
+      "greeting",
+      "out_of_scope",
+      "property_details",
+      "search_property"
+    ],
+    "report": {
+      "book_viewing": {
+        "precision": 0.7272727272727273,
+        "recall": 0.8,
+        "f1-score": 0.7619047619047619,
+        "support": 10.0
+      },
+      "contact_agent": {
+        "precision": 0.875,
+        "recall": 0.7,
+        "f1-score": 0.7777777777777778,
+        "support": 10.0
+      },
+      "faq": {
+        "precision": 0.47368421052631576,
+        "recall": 0.9,
+        "f1-score": 0.6206896551724138,
+        "support": 10.0
+      },
+      "greeting": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 10.0
+      },
+      "out_of_scope": {
+        "precision": 0.42857142857142855,
+        "recall": 0.3,
+        "f1-score": 0.35294117647058826,
+        "support": 10.0
+      },
+      "property_details": {
+        "precision": 0.5,
+        "recall": 0.6363636363636364,
+        "f1-score": 0.56,
+        "support": 11.0
+      },
+      "search_property": {
+        "precision": 0.8666666666666667,
+        "recall": 1.0,
+        "f1-score": 0.9285714285714286,
+        "support": 13.0
+      },
+      "accuracy": 0.6351351351351351,
+      "macro avg": {
+        "precision": 0.5530278618624483,
+        "recall": 0.6194805194805194,
+        "f1-score": 0.57169782855671,
+        "support": 74.0
+      },
+      "weighted avg": {
+        "precision": 0.5650263558158295,
+        "recall": 0.6351351351351351,
+        "f1-score": 0.5860075984416756,
+        "support": 74.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        8,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        7,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        9,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        4,
+        0,
+        3,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        0,
+        2,
+        0,
+        0,
+        7,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13
+      ]
+    ],
+    "mistakes": [
+      {
+        "text": "How many bedrooms does that property have?",
+        "intent": "property_details",
+        "group": "family-34",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Does the first one come furnished?",
+        "intent": "property_details",
+        "group": "family-38",
+        "split": "test",
+        "predicted": "book_viewing"
+      },
+      {
+        "text": "Book me a site visit",
+        "intent": "book_viewing",
+        "group": "family-64",
+        "split": "test",
+        "predicted": "out_of_scope"
+      },
+      {
+        "text": "Can I WhatsApp the property agent?",
+        "intent": "contact_agent",
+        "group": "family-85",
+        "split": "test",
+        "predicted": "book_viewing"
+      },
+      {
+        "text": "Where is the buyer guide?",
+        "intent": "faq",
+        "group": "family-111",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Hello",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "out_of_scope"
+      },
+      {
+        "text": "Good morning",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Good evening",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Greetings",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "How are you today?",
+        "intent": "greeting",
+        "group": "family-71",
+        "split": "test",
+        "predicted": "out_of_scope"
+      },
+      {
+        "text": "Can you fix my laptop?",
+        "intent": "out_of_scope",
+        "group": "family-134",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Tell me a joke",
+        "intent": "out_of_scope",
+        "group": "family-142",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Can you check my exam results?",
+        "intent": "out_of_scope",
+        "group": "family-146",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "I need a pizza delivered",
+        "intent": "out_of_scope",
+        "group": "family-148",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "Can you repair a broken phone?",
+        "intent": "out_of_scope",
+        "group": "family-153",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "What facilities come with that home?",
+        "intent": "property_details",
+        "group": "family-252",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "How many washrooms are in the selected apartment?",
+        "intent": "property_details",
+        "group": "family-253",
+        "split": "test",
+        "predicted": "search_property"
+      },
+      {
+        "text": "I would like a tour of the plot",
+        "intent": "book_viewing",
+        "group": "family-214",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "I would like to talk to the property broker",
+        "intent": "contact_agent",
+        "group": "family-262",
+        "split": "test",
+        "predicted": "book_viewing"
+      },
+      {
+        "text": "Send the realtor telephone details",
+        "intent": "contact_agent",
+        "group": "family-263",
+        "split": "test",
+        "predicted": "property_details"
+      },
+      {
+        "text": "Greetings PrinBot",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Hello and good day",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "out_of_scope"
+      },
+      {
+        "text": "Hey there, good evening",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Hiya assistant",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Good day to you",
+        "intent": "greeting",
+        "group": "family-127",
+        "split": "test",
+        "predicted": "contact_agent"
+      },
+      {
+        "text": "Recommend a recipe for dinner",
+        "intent": "out_of_scope",
+        "group": "family-272",
+        "split": "test",
+        "predicted": "faq"
+      },
+      {
+        "text": "Solve this algebra exercise",
+        "intent": "out_of_scope",
+        "group": "family-274",
+        "split": "test",
+        "predicted": "property_details"
+      }
+    ]
+  },
+  "promoted": false,
+  "endpoint_validation": {
+    "baseline_before_changes": "38/38 passed",
+    "baseline_after_changes": "43/43 passed",
+    "candidate_after_changes": "40/43 passed",
+    "candidate_failures": [
+      "test_ordinal_resumes_original_non_currency_question",
+      "test_chat_routing_regressions_through_post",
+      "test_frustrated_and_profane_messages_route_through_post"
+    ]
+  },
+  "baseline_artifact_sha256": "b90202854418b4f53eaab5cddefd69ded448000562715d54dd01898e4a41970e",
+  "candidate_artifact_sha256": "a181b6c089a98490b300e0c916165c04c009a3135a36c37f93ac3bee6343cac5"
+}

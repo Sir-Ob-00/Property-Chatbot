@@ -1,9 +1,10 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
 import joblib
 
-MODEL_PATH = Path(__file__).resolve().parents[3] / "artifacts/intent_classifier.joblib"
+MODEL_PATH = Path(os.getenv("PRINBOT_INTENT_MODEL", str(Path(__file__).resolve().parents[3] / "artifacts/intent_classifier.joblib")))
 
 
 @lru_cache(maxsize=1)

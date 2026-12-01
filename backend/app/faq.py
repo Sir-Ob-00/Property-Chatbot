@@ -186,9 +186,12 @@ def find_exact_faq(message, records):
 def service_topic(message):
     """Recognize company capability questions, keeping definitions/searches separate."""
     normalized = " ".join(message.casefold().split())
+    for typo, correction in {"ofer": "offer", "valuaton": "valuation", "acquisiton": "acquisition",
+                             "servces": "services", "proprty": "property"}.items():
+        normalized = re.sub(r"\b" + typo + r"\b", correction, normalized)
     if not re.search(
         r"\b(?:do|does|can|could|will)\s+(?:you|prince b realty(?: consult)?)\s+"
-        r"(?:offer|provide|help|assist)\b", normalized,
+        r"(?:offer|provide|help|assist)\b|\b(?:are your services|do your services)\b.*\b(?:include|cover)\b", normalized,
     ):
         return None
     if re.search(r"\b(?:property valuation|property appraisal)\b", normalized):

@@ -96,3 +96,60 @@ class ConversationTests(unittest.TestCase):
                 result = self.turn(message, first)
                 self.assertEqual(result["intent"], "faq")
                 self.assertNotIn("listing ID", result["reply"])
+
+
+    def test_short_currency_followup_and_cleared_pending(self):
+        known = self.turn("Tell me about house-1")
+        for message in ["What about in dollars?", "USD please", "In dollars please"]:
+            final = self.turn(message, known)
+            self.assertIn("$85,000", final["reply"])
+            self.assertEqual(final["intent"], "property_details")
+        first = self.turn("How much is it in dollars?")
+        final = self.turn("The three-bedroom house in Tema", first)
+        self.assertFalse((final["search_query"] or "").startswith("prinbot:"))
+        followup = self.turn("Does it have parking?", final)
+        self.assertNotIn("$85,000", followup["reply"])
+        self.assertEqual(followup["listings"][0]["id"], "house-1")
+
+    def test_short_references_with_and_without_context(self):
+        first = self.turn("How much is it in dollars?")
+        options = self.turn("a house", first)
+        ambiguous = self.turn("that one", options)
+        self.assertIn("Which one", ambiguous["reply"])
+        chosen = self.turn("the second one", ambiguous)
+        self.assertEqual(chosen["listings"][0]["id"], options["listings"][1]["id"])
+        self.assertIn("approximately $", chosen["reply"])
+        for message in ["no", "that one", "the second one"]:
+            result = self.turn(message)
+            self.assertFalse(result["listings"])
+            self.assertIn("?", result["reply"])
+        known = self.turn("Tell me about house-1")
+        self.assertEqual(self.turn("that one", known)["listings"][0]["id"], "house-1")
+
+    def test_missing_id_routing_does_not_depend_on_classifier(self):
+        first = self.turn("How much is it in dollars?")
+        for label in ["greeting", "out_of_scope", "search_property", "faq", "contact_agent"]:
+            with patch.object(main, "classify", return_value=(label, 0.99)):
+                missing = self.turn("I don't have its ID", first)
+                self.assertIn("listing link", missing["reply"])
+                final = self.turn("The three-bedroom house in Tema", missing)
+                self.assertIn("$85,000", final["reply"])
+
+    def test_ordinal_resumes_original_non_currency_question(self):
+        first = self.turn("Does it have parking?")
+        options = self.turn("a house", first)
+        with patch.object(main, "generate", side_effect=lambda q, r, f: (f, "template")) as generation:
+            self.turn("the second one", options)
+        self.assertIn("Does it have parking?", generation.call_args.args[0])
+
+    def test_service_typos_use_company_content(self):
+        from backend.app.faq import load_faqs
+        approved = load_faqs()
+        with patch.object(main, "load_faqs", return_value=approved):
+            for message in ["Do you ofer property valuaton services?", "Do you help with land acquisiton?"]:
+                result = self.turn(message)
+                self.assertEqual(result["intent"], "faq")
+                if "valuaton" in message:
+                    self.assertTrue(result["reply"].startswith("Yes."), result)
+                else:
+                    self.assertIn("does not confirm", result["reply"])

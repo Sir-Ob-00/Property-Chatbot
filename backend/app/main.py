@@ -144,7 +144,8 @@ def chat(request: ChatRequest):
     if new_search or service_topic(message) or re.match(r"^(?:what is|who|hi\b|hello\b)", message, re.I):
         pending, state = None, {}
     usd_request = bool(
-        USD_CURRENCY.search(message) and USD_CONVERSION_CUE.search(message)
+        USD_CURRENCY.search(message) and (USD_CONVERSION_CUE.search(message)
+            or re.fullmatch(r"(?:what about |how about |and )?(?:in )?(?:dollars?|usd)(?: please)?[?.!]?", message, re.I))
     ) or bool(pending and USD_CURRENCY.search(pending))
     moderation = moderate(message)
     demo = demo_mode()
@@ -213,6 +214,8 @@ def chat(request: ChatRequest):
         raise HTTPException(503, str(error)) from error
 
     search_query = request.previous_query
+    bare_reference = bool(re.fullmatch(r"(?:that|this|it)(?: one)?[.!?]?", message, re.I))
+    bare_negative = bool(re.fullmatch(r"(?:no|nope|nah)[.!?]?", message, re.I))
 
     def respond(reply, listings=None, source="template"):
         return ChatResponse(
@@ -220,6 +223,12 @@ def chat(request: ChatRequest):
             listings=listings or [], source=source, demo=demo,
             search_query=search_query,
         )
+
+    if bare_negative and not pending:
+        intent, confidence = "out_of_scope", None
+        return respond("What would you like help with: finding a property or asking about a listing?")
+    if bare_reference or ordinal:
+        intent, confidence = "property_details", None
 
     try:
         listings = load_listings()
@@ -240,19 +249,23 @@ def chat(request: ChatRequest):
 
     # Resolve references before asking for an ID, retaining the original question.
     from .conversation import resolve, clarification, encode_state
-    resolving = bool(pending or usd_request or intent == "property_details" or pronoun_follow_up)
+    resolving = bool(pending or usd_request or intent == "property_details" or pronoun_follow_up or bare_reference or ordinal)
     resolved = None
     if listings is not None and resolving and not new_search:
         resolved, clues = resolve(message, listings, state.get("clues", {}),
                                   request.previous_listing_ids, pending is not None)
+        if usd_request and not pending and resolved is None and len(request.previous_listing_ids) == 1 and not explicit_id:
+            resolved = [item for item in listings if item["id"] == request.previous_listing_ids[0]
+                        and item.get("status") == "active"]
         if explicit_id:
             resolved = [item for item in listings if item["id"] == explicit_id and item.get("status") == "active"]
         if resolved is not None and len(resolved) == 1:
             explicit_id = resolved[0]["id"]
             intent, confidence = "property_details", None
+            search_query = (state.get("query") or None) if pending else request.previous_query
             if pending:
                 message = pending + "\nVisitor identified the property: " + original_message
-        elif not explicit_id and not ordinal and (pending or usd_request or pronoun_follow_up or not question_like):
+        elif not explicit_id and not ordinal and (pending or usd_request or pronoun_follow_up or bare_reference or not question_like):
             intent, confidence = "property_details", None
             search_query = encode_state(pending or original_message, clues, request.previous_query)
             reply = clarification(resolved, clues)
@@ -275,6 +288,11 @@ def chat(request: ChatRequest):
         if not listing_id and len(request.previous_listing_ids) == 1:
             listing_id = request.previous_listing_ids[0]
         intent, confidence = "property_details", None
+        if listing_id:
+            search_query = state.get("query") or request.previous_query
+            if pending:
+                search_query = state.get("query") or None
+                message = pending + "\nVisitor identified the property: " + original_message
         if not listing_id:
             search_query = encode_state(pending or original_message, {}, request.previous_query)
             return respond("Which property do you mean? You can share its link, title, or location and property type.")
@@ -416,7 +434,7 @@ def chat(request: ChatRequest):
         intent, confidence = "property_details", None
     elif follow_up:
         intent, confidence = "search_property", None
-    elif confidence < 0.26:
+    elif confidence is not None and confidence < 0.26:
         intent = "out_of_scope"
         return respond("Are you looking for a property or asking about a specific listing?")
     if intent in STATIC:
@@ -428,6 +446,11 @@ def chat(request: ChatRequest):
             position = ORDINALS[ordinal[1].lower()]
             if position < len(request.previous_listing_ids):
                 listing_id = request.previous_listing_ids[position]
+        if listing_id:
+            search_query = state.get("query") or request.previous_query
+            if pending:
+                search_query = state.get("query") or None
+                message = pending + "\nVisitor identified the property: " + original_message
         if not listing_id:
             search_query = encode_state(pending or original_message, {}, request.previous_query)
             return respond("Which property do you mean? You can share its link, title, or location and property type.")

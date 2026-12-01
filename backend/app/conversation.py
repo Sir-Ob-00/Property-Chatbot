@@ -37,9 +37,12 @@ def resolve(message, listings, previous_clues, previous_ids, awaiting):
               item["title"].casefold() in normalized and item.get("status") == "active"]
     if titles:
         return titles, clues
+    if re.fullmatch(r"(?:that|this|it)(?: one)?[.!?]?", normalized) and len(previous_ids) > 1:
+        return [item for listing_id in previous_ids for item in listings
+                if item["id"] == listing_id and item.get("status") == "active"], clues
     if clues:
         return retrieve(normalized, listings, clues, limit=len(listings)), clues
-    if not awaiting and len(previous_ids) == 1 and re.search(r"\b(it|that|this|one|listing|property)\b", normalized):
+    if len(previous_ids) == 1 and re.search(r"\b(it|that|this|one|listing|property)\b", normalized):
         return [item for item in listings if item["id"] == previous_ids[0] and item.get("status") == "active"], clues
     return None, clues
 

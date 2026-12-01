@@ -1,155 +1,277 @@
-text,intent
-"Show me 3-bedroom houses for sale in Tema under GH₵900,000",search_property
-I dey look for land wey I fit buy in Kasoa,search_property
-Looking for a cheap apartment in East Legon,search_property
-Find plots around Prampram,search_property
-Any land for sale in Assin Foso?,search_property
-These damn houses are expensive. Show me cheaper ones,search_property
-Show me a damn 3-bedroom house in Tema,search_property
-I need a home near Tema with a garage,search_property
-Do you have houses under 500k?,search_property
-I want to buy an apartment,search_property
-Find me a two-bedroom flat in Kasoa,search_property
-What houses are available in Tema?,search_property
-"Anything below GH₵400,000 in Kasoa?",search_property
-Search for a house in a gated community,search_property
-I want land to build on,search_property
-Any affordable plots for sale?,search_property
-List properties under one million,search_property
-Show houses with a study,search_property
-I want a four bedroom house to buy,search_property
-Which apartments are available for sale?,search_property
-Land for sale please,search_property
-I beg show me flats around Kasoa,search_property
-Any 2-bed apartments up to 400k?,search_property
-Browse properties in Prampram,search_property
-Any homes with a big garden?,search_property
-Show me land below 200k,search_property
-Do you sell apartments in Tema?,search_property
-Houses in East Legon for up to 1.5m,search_property
-Show me options with parking,search_property
-Can you find a residential plot with road access?,search_property
-Does the second one have a garage?,property_details
-Is P102 still available?,property_details
-How much is P101?,property_details
-Tell me more about listing P105,property_details
-How many bedrooms does that property have?,property_details
-What is the asking price for this house?,property_details
-Does this flat have a balcony?,property_details
-Where exactly is this apartment located?,property_details
-Does the first one come furnished?,property_details
-Is the third listing sold already?,property_details
-What amenities are included with P103?,property_details
-How big is the plot P104?,property_details
-Do you have more photos of this place?,property_details
-Does this place have a dedicated study?,property_details
-What is the status of P106?,property_details
-Is parking included with this one?,property_details
-This house get gate?,property_details
-How many bathrooms does that listing have?,property_details
-Can you give me the details for P104?,property_details
-What is the price of the second listing?,property_details
-Is this particular home available?,property_details
-Does that plot have road access?,property_details
-Is P101 detached?,property_details
-What does the property description say?,property_details
-Can I book a viewing?,book_viewing
-I want to see this house in person,book_viewing
-Schedule a tour for P101,book_viewing
-Can I come see the first one on Saturday?,book_viewing
-Arrange a property viewing for me,book_viewing
-When can I visit this flat?,book_viewing
-I want an appointment to see this place,book_viewing
-Make a viewing appointment please,book_viewing
-Can I inspect the property tomorrow?,book_viewing
-I dey want come see the place,book_viewing
-Book me a site visit,book_viewing
-Can we set a time to tour the apartment?,book_viewing
-Do you offer on-site viewings?,book_viewing
-I'd like to schedule a viewing for Friday,book_viewing
-Can I take a tour this weekend?,book_viewing
-Is a viewing possible next week?,book_viewing
-Let me book an inspection,book_viewing
-Can I go and view the house today?,book_viewing
-Please reserve a viewing slot,book_viewing
-Help me arrange an in-person tour,book_viewing
-How do I contact the agent?,contact_agent
-Can somebody call me about this listing?,contact_agent
-Connect me to the sales team,contact_agent
-Give me the agent's number,contact_agent
-I want to speak to a human,contact_agent
-Who can I talk to about P103?,contact_agent
-Can you put me in touch with the seller?,contact_agent
-Please ask an agent to call me,contact_agent
-What is your sales email?,contact_agent
-Get me through to customer support,contact_agent
-I need to talk to someone from sales,contact_agent
-Can I WhatsApp the property agent?,contact_agent
-Where is the contact page?,contact_agent
-I beg link me to the agent,contact_agent
-How can I reach the sales office?,contact_agent
-Is there a number I can call for help?,contact_agent
-Let me talk to your representative,contact_agent
-I need your office contact,contact_agent
-Can a real person answer me?,contact_agent
-Give me the contact details for the sales office,contact_agent
-How does the buying process work?,faq
-What steps do buyers usually follow?,faq
-How do I use this website?,faq
-What information do I need to start a purchase?,faq
-Do you have a general guide for first-time buyers?,faq
-What happens after I find a place I like?,faq
-How do I make an offer?,faq
-Do all prices use Ghana cedis?,faq
-How does payment work on your site?,faq
-Can someone explain how your platform works?,faq
-Do I have to register before browsing?,faq
-What does reserved mean on listings?,faq
-Why do some properties have no price?,faq
-What types of properties do you list?,faq
-How do I use your search filters?,faq
-How do I know which listings are for sale?,faq
-Are there general instructions for purchasing a property?,faq
-Where is the buyer guide?,faq
-What does the term detached house mean?,faq
-How can I submit an enquiry via the website?,faq
-Hi,greeting
-Hello,greeting
-Hey there,greeting
-Good morning,greeting
-Good afternoon,greeting
-Good evening,greeting
-Hi there,greeting
-Hello there,greeting
-Hey,greeting
-Greetings,greeting
-Chale how far,greeting
-How are you today?,greeting
-Hope you're doing well,greeting
-Good day,greeting
-Hello chatbot,greeting
-Hi everyone,greeting
-"Hello, how are you?",greeting
-Morning!,greeting
-Evening all,greeting
-"Boss, how be?",greeting
-Can you fix my laptop?,out_of_scope
-Who won the football match?,out_of_scope
-Write a birthday poem for my sister,out_of_scope
-Help me cook jollof rice,out_of_scope
-What is the weather today?,out_of_scope
-Teach me to play guitar,out_of_scope
-Give me a cake recipe,out_of_scope
-Book a flight to London,out_of_scope
-Tell me a joke,out_of_scope
-Who is the president?,out_of_scope
-Show me the latest football scores,out_of_scope
-Explain photosynthesis,out_of_scope
-Can you check my exam results?,out_of_scope
-Help me design a logo,out_of_scope
-I need a pizza delivered,out_of_scope
-Please translate my homework,out_of_scope
-How do I reset my router?,out_of_scope
-Suggest a movie to watch,out_of_scope
-Play me a song,out_of_scope
-Can you repair a broken phone?,out_of_scope
+text,intent,group,split
+"Show me 3-bedroom houses for sale in Tema under GH₵900,000",search_property,family-0,test
+I dey look for land wey I fit buy in Kasoa,search_property,family-1,dev
+Looking for a cheap apartment in East Legon,search_property,family-2,test
+Find plots around Prampram,search_property,family-3,train
+Any land for sale in Assin Foso?,search_property,family-4,test
+These damn houses are expensive. Show me cheaper ones,search_property,family-5,train
+Show me a damn 3-bedroom house in Tema,search_property,family-0,test
+I need a home near Tema with a garage,search_property,family-7,train
+Do you have houses under 500k?,search_property,family-8,dev
+I want to buy an apartment,search_property,family-9,train
+Find me a two-bedroom flat in Kasoa,search_property,family-10,train
+What houses are available in Tema?,search_property,family-11,train
+"Anything below GH₵400,000 in Kasoa?",search_property,family-12,train
+Search for a house in a gated community,search_property,family-13,test
+I want land to build on,search_property,family-14,test
+Any affordable plots for sale?,search_property,family-15,train
+List properties under one million,search_property,family-16,dev
+Show houses with a study,search_property,family-17,train
+I want a four bedroom house to buy,search_property,family-18,train
+Which apartments are available for sale?,search_property,family-19,train
+Land for sale please,search_property,family-20,quarantine
+I beg show me flats around Kasoa,search_property,family-21,dev
+Any 2-bed apartments up to 400k?,search_property,family-22,test
+Browse properties in Prampram,search_property,family-3,train
+Any homes with a big garden?,search_property,family-24,train
+Show me land below 200k,search_property,family-25,train
+Do you sell apartments in Tema?,search_property,family-26,train
+Houses in East Legon for up to 1.5m,search_property,family-27,dev
+Show me options with parking,search_property,family-28,test
+Can you find a residential plot with road access?,search_property,family-29,dev
+Does the second one have a garage?,property_details,family-30,test
+Is P102 still available?,property_details,family-50,quarantine
+How much is P101?,property_details,family-32,train
+Tell me more about listing P105,property_details,family-33,train
+How many bedrooms does that property have?,property_details,family-34,test
+What is the asking price for this house?,property_details,family-35,train
+Does this flat have a balcony?,property_details,family-36,test
+Where exactly is this apartment located?,property_details,family-37,dev
+Does the first one come furnished?,property_details,family-38,test
+Is the third listing sold already?,property_details,family-39,test
+What amenities are included with P103?,property_details,family-40,train
+How big is the plot P104?,property_details,family-41,train
+Do you have more photos of this place?,property_details,family-42,train
+Does this place have a dedicated study?,property_details,family-43,train
+What is the status of P106?,property_details,family-44,dev
+Is parking included with this one?,property_details,family-45,train
+This house get gate?,property_details,family-46,train
+How many bathrooms does that listing have?,property_details,family-34,quarantine
+Can you give me the details for P104?,property_details,family-90,quarantine
+What is the price of the second listing?,property_details,family-49,train
+Is this particular home available?,property_details,family-50,test
+Does that plot have road access?,property_details,family-29,dev
+Is P101 detached?,property_details,family-52,train
+What does the property description say?,property_details,family-53,dev
+Can I book a viewing?,book_viewing,family-56,quarantine
+I want to see this house in person,book_viewing,family-55,train
+Schedule a tour for P101,book_viewing,family-56,quarantine
+Can I come see the first one on Saturday?,book_viewing,family-57,train
+Arrange a property viewing for me,book_viewing,family-58,train
+When can I visit this flat?,book_viewing,family-59,dev
+I want an appointment to see this place,book_viewing,family-56,test
+Make a viewing appointment please,book_viewing,family-56,test
+Can I inspect the property tomorrow?,book_viewing,family-62,train
+I dey want come see the place,book_viewing,family-56,quarantine
+Book me a site visit,book_viewing,family-64,test
+Can we set a time to tour the apartment?,book_viewing,family-65,train
+Do you offer on-site viewings?,book_viewing,family-66,train
+I'd like to schedule a viewing for Friday,book_viewing,family-67,train
+Can I take a tour this weekend?,book_viewing,family-68,dev
+Is a viewing possible next week?,book_viewing,family-69,train
+Let me book an inspection,book_viewing,family-56,quarantine
+Can I go and view the house today?,book_viewing,family-71,test
+Please reserve a viewing slot,book_viewing,family-56,quarantine
+Help me arrange an in-person tour,book_viewing,family-73,test
+How do I contact the agent?,contact_agent,family-90,quarantine
+Can somebody call me about this listing?,contact_agent,family-75,train
+Connect me to the sales team,contact_agent,family-76,train
+Give me the agent's number,contact_agent,family-90,quarantine
+I want to speak to a human,contact_agent,family-78,train
+Who can I talk to about P103?,contact_agent,family-79,dev
+Can you put me in touch with the seller?,contact_agent,family-80,train
+Please ask an agent to call me,contact_agent,family-81,train
+What is your sales email?,contact_agent,family-82,train
+Get me through to customer support,contact_agent,family-83,test
+I need to talk to someone from sales,contact_agent,family-84,quarantine
+Can I WhatsApp the property agent?,contact_agent,family-85,test
+Where is the contact page?,contact_agent,family-90,quarantine
+I beg link me to the agent,contact_agent,family-87,dev
+How can I reach the sales office?,contact_agent,family-88,train
+Is there a number I can call for help?,contact_agent,family-90,test
+Let me talk to your representative,contact_agent,family-90,test
+I need your office contact,contact_agent,family-90,quarantine
+Can a real person answer me?,contact_agent,family-92,train
+Give me the contact details for the sales office,contact_agent,family-90,test
+How does the buying process work?,faq,family-94,dev
+What steps do buyers usually follow?,faq,family-95,train
+How do I use this website?,faq,family-96,train
+What information do I need to start a purchase?,faq,family-97,test
+Do you have a general guide for first-time buyers?,faq,family-98,train
+What happens after I find a place I like?,faq,family-99,train
+How do I make an offer?,faq,family-100,dev
+Do all prices use Ghana cedis?,faq,family-101,train
+How does payment work on your site?,faq,family-102,test
+Can someone explain how your platform works?,faq,family-103,test
+Do I have to register before browsing?,faq,family-104,train
+What does reserved mean on listings?,faq,family-105,train
+Why do some properties have no price?,faq,family-106,train
+What types of properties do you list?,faq,family-107,test
+How do I use your search filters?,faq,family-108,dev
+How do I know which listings are for sale?,faq,family-109,train
+Are there general instructions for purchasing a property?,faq,family-110,train
+Where is the buyer guide?,faq,family-111,test
+What does the term detached house mean?,faq,family-112,train
+How can I submit an enquiry via the website?,faq,family-113,train
+Hi,greeting,family-127,quarantine
+Hello,greeting,family-127,test
+Hey there,greeting,family-127,quarantine
+Good morning,greeting,family-127,test
+Good afternoon,greeting,family-127,quarantine
+Good evening,greeting,family-127,test
+Hi there,greeting,family-127,quarantine
+Hello there,greeting,family-127,quarantine
+Hey,greeting,family-127,quarantine
+Greetings,greeting,family-127,test
+Chale how far,greeting,family-124,train
+How are you today?,greeting,family-71,test
+Hope you're doing well,greeting,family-126,train
+Good day,greeting,family-127,quarantine
+Hello chatbot,greeting,family-127,quarantine
+Hi everyone,greeting,family-127,quarantine
+"Hello, how are you?",greeting,family-130,dev
+Morning!,greeting,family-127,quarantine
+Evening all,greeting,family-127,quarantine
+"Boss, how be?",greeting,family-133,train
+Can you fix my laptop?,out_of_scope,family-134,test
+Who won the football match?,out_of_scope,family-135,dev
+Write a birthday poem for my sister,out_of_scope,family-152,train
+Help me cook jollof rice,out_of_scope,family-137,train
+What is the weather today?,out_of_scope,family-138,train
+Teach me to play guitar,out_of_scope,family-139,train
+Give me a cake recipe,out_of_scope,family-140,dev
+Book a flight to London,out_of_scope,family-141,train
+Tell me a joke,out_of_scope,family-142,test
+Who is the president?,out_of_scope,family-143,train
+Show me the latest football scores,out_of_scope,family-135,quarantine
+Explain photosynthesis,out_of_scope,family-145,train
+Can you check my exam results?,out_of_scope,family-146,test
+Help me design a logo,out_of_scope,family-147,dev
+I need a pizza delivered,out_of_scope,family-148,test
+Please translate my homework,out_of_scope,family-152,train
+How do I reset my router?,out_of_scope,family-150,train
+Suggest a movie to watch,out_of_scope,family-151,train
+Play me a song,out_of_scope,family-152,train
+Can you repair a broken phone?,out_of_scope,family-153,test
+Do you offer property valuation services?,faq,family-32,train
+Do you ofer property valuaton services?,faq,family-32,train
+Can you provide a property appraisal?,faq,family-32,train
+Does Prince B Realty help with valuations?,faq,family-32,train
+Do you help clients with land acquisition?,faq,family-158,train
+Can you assist with acquiring land?,faq,family-158,train
+Do you provide land acquisiton assistance?,faq,family-158,train
+Does your company help people acquire land?,faq,family-158,train
+What is property valuation?,faq,family-32,train
+What does property valuation mean?,faq,family-32,train
+Explain property valuaton,faq,family-32,train
+Define property appraisal,faq,family-32,train
+What services does your company offer?,faq,family-32,train
+Tell me about your services,faq,family-32,train
+What servces do you provide?,faq,family-32,train
+What does Prince B Realty Consult do?,faq,family-32,train
+Where is your office?,faq,family-37,quarantine
+Where are you located?,faq,family-37,quarantine
+Your office address please,faq,family-37,quarantine
+Where can I find your company?,faq,family-37,quarantine
+What documents should buyers check?,faq,family-94,quarantine
+Explain land title verification,faq,family-94,quarantine
+What paperwork is needed to purchase land?,faq,family-94,quarantine
+How does buying a property work?,faq,family-94,quarantine
+Show me land for sale in Kumasi,search_property,family-20,quarantine
+Show me land for sale in Accra,search_property,family-20,quarantine
+Show me lnad for sale in Tema,search_property,family-20,quarantine
+Find land to buy in Kumasi,search_property,family-20,quarantine
+"Actually, show me houses in Accra",search_property,family-20,quarantine
+Actually show me houses in Tema,search_property,family-20,quarantine
+Show me hosues in Accra,search_property,family-20,quarantine
+Search houses for sale in Accra,search_property,family-20,quarantine
+I need an apartment in Spintex,search_property,family-186,train
+Find apartments in Spintex,search_property,family-186,train
+Find apartmnts in Tema,search_property,family-186,train
+I want to buy a flat in Spintex,search_property,family-186,train
+Show me cheaper properties,search_property,family-15,train
+Find homes below 800k,search_property,family-15,train
+Search houses within my budget,search_property,family-15,train
+Any affordable houses to buy?,search_property,family-15,train
+What about in dollars?,property_details,family-194,train
+In dollars please,property_details,family-194,train
+USD please,property_details,family-194,train
+Convert its price to dollars,property_details,family-194,train
+Does it have parking?,property_details,family-30,quarantine
+Does that house have a garage?,property_details,family-30,quarantine
+Is there covered parking at this property?,property_details,family-30,quarantine
+Does it hav parking?,property_details,family-30,quarantine
+What is the price of house-1?,property_details,family-32,train
+Tell me about house-2,property_details,family-32,train
+Details for apartment-1 please,property_details,family-32,train
+How much is land-1?,property_details,family-32,train
+Is this listing still available?,property_details,family-50,quarantine
+Is that house sold?,property_details,family-50,quarantine
+Is this property active?,property_details,family-50,quarantine
+Is the listing still avalable?,property_details,family-50,quarantine
+Book a viewing please,book_viewing,family-56,quarantine
+Book a veiwng please,book_viewing,family-56,quarantine
+Arrange an inspection for me,book_viewing,family-56,quarantine
+Please schedule a property tour,book_viewing,family-56,quarantine
+I want to visit the house tomorrow,book_viewing,family-214,quarantine
+Can I see the apartment on Monday?,book_viewing,family-214,quarantine
+I would like an in person viewing,book_viewing,family-214,quarantine
+Set up a house visit,book_viewing,family-214,quarantine
+Connect me to an agent,contact_agent,family-76,train
+I need to speak with your sales team,contact_agent,family-76,train
+Please put me through to a realtor,contact_agent,family-76,train
+Conect me to an agent,contact_agent,family-76,train
+Give me your phone number,contact_agent,family-90,quarantine
+What number can I call your team on?,contact_agent,family-90,quarantine
+I need the agent contact details,contact_agent,family-90,quarantine
+How can I reach your sales representative?,contact_agent,family-90,quarantine
+Hi there Prinbot,greeting,family-127,quarantine
+Helo Prinbot,greeting,family-127,quarantine
+Hello assistant,greeting,family-127,quarantine
+Hey Prinbot,greeting,family-127,quarantine
+Good afternoon team,greeting,family-127,quarantine
+Good evening Prinbot,greeting,family-127,quarantine
+Morning everyone,greeting,family-127,quarantine
+Good morning assistant,greeting,family-127,quarantine
+Write a poem for me,out_of_scope,family-152,train
+Help with my homework,out_of_scope,family-152,train
+Make me a song,out_of_scope,family-152,train
+What is the football score?,out_of_scope,family-135,quarantine
+Who won the match?,out_of_scope,family-135,quarantine
+Predict the weather tomorrow,out_of_scope,family-135,quarantine
+How do I cook rice?,out_of_scope,family-135,quarantine
+Can your firm undertake a valuation of my home?,faq,family-241,test
+Does your team support land purchases for clients?,faq,family-242,test
+What is meant by appraising real estate?,faq,family-243,test
+Which kinds of real estate assistance are offered here?,faq,family-244,test
+Can you explain how a buyer checks ownership?,faq,family-245,test
+Please browse residential plots available around Kumasi,search_property,family-246,test
+Find me a hosue to purchase in Accra,search_property,family-20,test
+I am hunting for a flat to buy near Tema,search_property,family-248,test
+"Forget that property, search homes in Accra instead",search_property,family-249,test
+I want a plot below 250000,search_property,family-250,test
+Could you quote this listing in US dollars?,property_details,family-251,test
+What facilities come with that home?,property_details,family-252,test
+How many washrooms are in the selected apartment?,property_details,family-253,test
+What is the exact address of that listing?,property_details,family-254,test
+Tell me whether this plot is still on the market,property_details,family-255,test
+Could we organise a site visit this weekend?,book_viewing,family-256,test
+Reserve an appointment to inspect the home,book_viewing,family-257,test
+I would like a tour of the plot,book_viewing,family-214,test
+Please arange a viewing appointment,book_viewing,family-56,test
+Let me see the property in person next week,book_viewing,family-260,test
+Put me in touch with a member of staff,contact_agent,family-261,test
+I would like to talk to the property broker,contact_agent,family-262,test
+Send the realtor telephone details,contact_agent,family-263,test
+Can someone from sales call me back?,contact_agent,family-84,test
+I need human assistance from your team,contact_agent,family-265,test
+Greetings PrinBot,greeting,family-127,test
+Hello and good day,greeting,family-127,test
+"Hey there, good evening",greeting,family-127,test
+Hiya assistant,greeting,family-127,test
+Good day to you,greeting,family-127,test
+Debug my Java program,out_of_scope,family-271,test
+Recommend a recipe for dinner,out_of_scope,family-272,test
+Who is leading the football league?,out_of_scope,family-273,test
+Solve this algebra exercise,out_of_scope,family-274,test
+Compose a birthday message,out_of_scope,family-275,test
